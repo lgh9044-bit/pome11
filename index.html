@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>공리적 시학: 정동의 고원 역추적</title>
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body { margin: 0; background-color: #0d1117; color: #c9d1d9; font-family: 'Malgun Gothic', sans-serif; overflow: hidden; }
+        #info { position: absolute; top: 20px; left: 20px; z-index: 10; background: rgba(0,0,0,0.7); padding: 15px; border-radius: 8px; border: 1px solid #30363d; }
+        h2 { margin: 0 0 10px 0; color: #58a6ff; }
+        button { padding: 10px 20px; font-size: 14px; font-weight: bold; cursor: pointer; background-color: #238636; color: #fff; border: none; border-radius: 5px; transition: 0.2s; }
+        button:hover { background-color: #2ea043; }
+        .phase-text { font-size: 13px; color: #8b949e; margin-top: 10px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <div id="info">
+        <h2>공리적 시학: 기하학적 이데아 역추적</h2>
+        <button onclick="startAnimation()">궤적 재생하기 (특이점과 고원)</button>
+        <div class="phase-text">
+            <b>x=3,4</b> : 제1차 특이점 (논리적 파국, z→∞)<br>
+            <b>x=8</b> : 기저 평면 복귀 (공리의 안정화)<br>
+            <b>x=12~14</b> : 정동의 고원 (면의 형성)
+        </div>
+    </div>
+    <div id="myDiv" style="width:100vw; height:100vh;"></div>
+
+    <script>
+        // 1. 이종훈 비평가의 추출 좌표 (x: 순서, y: 모순 강도)
+        const x_path = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+        const y_path = [0, 1, 10, 9, 5, 3, 2, 0, 8, 6, 5, 7, 7, 7];
+        
+        // 2. 비평가의 서술에 기반한 Z축(정동) 수치 직접 매핑
+        // y=10일 때 극단적 파국(50으로 시각적 무한대 표현), y=7일 때 고원(6.8)
+        const z_path = [0, 1, 50, 30, 5, 3, 2, 0, 7.5, 6, 5, 6.8, 6.8, 6.8];
+
+        // 3. 기저 평면 (Base Plane: y=0, z=0 - 공리가 완벽히 연역되는 영도)
+        let x_grid = [], y_grid = [], z_grid = [];
+        for(let i=0; i<15; i++) x_grid.push(i);
+        for(let i=0; i<15; i++) y_grid.push(i * (10 / 14));
+        for(let i=0; i<15; i++) {
+            let z_row = [];
+            for(let j=0; j<15; j++) { z_row.push(0); } // 평면
+            z_grid.push(z_row);
+        }
+
+        const base_surface = {
+            z: z_grid, x: x_grid, y: y_grid, type: 'surface',
+            colorscale: 'Blues', opacity: 0.2, showscale: false,
+            name: '기저 평면 (L2 정규화)'
+        };
+
+        // 전체 궤적 선 (이데아의 그림자를 역추적하는 궤적)
+        const line = {
+            type: 'scatter3d', mode: 'lines+text',
+            x: x_path, y: y_path, z: z_path,
+            line: {width: 6, color: '#ff7b72'},
+            name: '시적 궤적'
+        };
+
+        // 움직이는 공 (능동적 연산자의 시선)
+        const ball = {
+            type: 'scatter3d', mode: 'markers',
+            x: [x_path[0]], y: [y_path[0]], z: [z_path[0]],
+            marker: {size: 12, color: '#58a6ff', symbol: 'circle'},
+            name: '연산점'
+        };
+
+        const layout = {
+            scene: {
+                xaxis: {title: '선형적 순서 (x)', range: [0, 15], gridcolor: '#30363d'},
+                yaxis: {title: '논리적 모순 (y)', range: [-1, 11], gridcolor: '#30363d'},
+                zaxis: {title: '정동의 깊이 (Z)', range: [-2, 55], gridcolor: '#30363d'},
+                camera: { eye: {x: 1.8, y: 1.8, z: 0.8} },
+                bgcolor: '#0d1117'
+            },
+            paper_bgcolor: '#0d1117', margin: {l: 0, r: 0, b: 0, t: 0}, showlegend: false
+        };
+
+        Plotly.newPlot('myDiv', [base_surface, line, ball], layout);
+
+        // 4. 애니메이션 구동
+        let frame = 0;
+        let isAnimating = false;
+        function animate() {
+            if (frame >= x_path.length) {
+                isAnimating = false;
+                return;
+            }
+            Plotly.animate('myDiv', {
+                data: [{ x: [x_path[frame]], y: [y_path[frame]], z: [z_path[frame]] }],
+                traces: [2]
+            }, {
+                transition: {duration: 600, easing: 'cubic-in-out'},
+                frame: {duration: 600}
+            });
+            frame++;
+            requestAnimationFrame(() => setTimeout(animate, 600));
+        }
+
+        function startAnimation() {
+            if (!isAnimating) {
+                frame = 0;
+                isAnimating = true;
+                animate();
+            }
+        }
+    </script>
+</body>
+</html>
